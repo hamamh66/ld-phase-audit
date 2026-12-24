@@ -1,0 +1,18 @@
+name: LD validation
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  comparison:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash benchmark.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ld-evidence
+          path: evidence/
