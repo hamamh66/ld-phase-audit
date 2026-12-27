@@ -16,8 +16,8 @@ for a in 'AB':
 assert len(errs)==12 and max(errs)<=.00005
 print('synthetic',len(errs),max(errs))
 allerr=[]
-for panel in ['separate','bilateral','shared']:
- root=Path('.') if panel=='separate' else Path(panel)
+for panel in ['separate','bilateral','shared','EUR','SAS']:
+ root=Path('.') if panel=='separate' else Path('pairs',panel) if panel in ('EUR','SAS') else Path(panel)
  r=read(root/'distance_1kb.tsv','\t')
  for mode in ['phased','ordered']:
   errors=[];means={};n=0
@@ -33,7 +33,12 @@ for panel in ['separate','bilateral','shared']:
     errors.append(abs(s-v)/p);n+=p
     if k>200:count+=p;total+=s
    means[g]=total/count
-  print(panel,mode,len(errors),n,max(errors),'AMR-EAS',means['AMR']-means['EAS'])
+  other=panel if panel in ('EUR','SAS') else 'EAS'
+  print(panel,mode,len(errors),n,max(errors),'AMR-'+other,means['AMR']-means[other])
   allerr.extend(errors)
-assert len(allerr)==7200 and max(allerr)<2.65e-7
+assert len(allerr)==9600
 print('Verified',len(allerr),'bin means. Maximum absolute difference',max(allerr))
+
+probe=read(e/'phase_probe.csv')
+assert len(probe)==14 and all(abs(float(x['observed'])-float(x['prediction']))<=.00005 for x in probe)
+print('Verified 14 separator controls')

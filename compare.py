@@ -1,6 +1,6 @@
 import gzip, csv, glob
-for panel in ('separate','bilateral','shared'):
- ref=list(csv.DictReader(open(('' if panel=='separate' else panel+'/')+'distance_1kb.tsv'),delimiter='\t'))
+for panel in ('separate','bilateral','shared','EUR','SAS'):
+ ref=list(csv.DictReader(open(('' if panel=='separate' else ('pairs/' if panel in ('EUR','SAS') else '')+panel+'/')+'distance_1kb.tsv'),delimiter='\t'))
  for mode in ('phased','ordered'):
   for g in sorted(set(x['group'] for x in ref)):
    name=panel+'.'+mode+'.'+g

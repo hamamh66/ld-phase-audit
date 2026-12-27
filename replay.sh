@@ -14,3 +14,11 @@ mkdir -p bilateral
 awk '$2=="AMR" || $2=="EAS"' "$groups" > bilateral/labels.tmp
 gzip -dc "$vcf" | (cd bilateral && ../paired labels.tmp 0.005 300000 shared > distance_1kb.tsv)
 python3 audit.py
+# Shared panels for the comparisons of AMR with EUR and SAS
+for g in EUR SAS; do
+ mkdir -p pairs/$g
+ awk -v g=$g '$2=="AMR"||$2==g' "$2" > pairs/$g/labels.tmp
+ gzip -dc "$1" | (cd pairs/$g && ../../paired labels.tmp 0.005 300000 shared > distance_1kb.tsv)
+ rm pairs/$g/labels.tmp
+done
+python3 groups.py

@@ -1,12 +1,24 @@
-# Allele ordering and marker selection in linkage disequilibrium comparisons
+# LD phase audit 1.2.0
+H. Hamam • MIT license • [Release archive and results](https://github.com/hamamh66/ld-phase-audit/releases/tag/v1.2.0)
 
-H. Hamam • MIT license • [Zenodo](https://doi.org/10.5281/zenodo.25609273)
+This audit compares PopLDdecay2 v0.81 with independently counted haplotypes and major-allele-first genotypes. It tests the consequences of pair selection for the chromosome 22 rankings in the 1000 Genomes example. There are no executable results for v0.76.
 
-Run `python3 verify.py` for exact checks on the four synthetic VCFs.
-On x86-64 Linux run `bash benchmark.sh` in a fresh checkout for the complete comparison.
-Requires Python 3.10+, GCC, curl, gzip, shasum, sha256sum and standard Linux utilities.
-Allow 6 GB of free disk space. This downloads the original PopLDdecay2 Linux executable and public chromosome 22 inputs from the authors' repository, checks their SHA-256 digests, and runs both implementations. No upstream binary or individual human genotypes are redistributed here.
+## Offline verification
+Use the attached validation ZIP from the release assets or Zenodo. The automatically generated GitHub source ZIP contains code and synthetic inputs. The validation ZIP also includes the aggregate tables and executable evidence. In a fresh extraction run Python 3.10 or later without optimization.
 
-The independent C implementation is sized only for the checked inputs. Use replay.sh with the absolute paths of the public genotype and group files for a standalone calculation. The optional summarise.py requires Matplotlib.
+    python3 verify.py
+    python3 check_evidence.py
+    python3 audit.py
+    python3 weights.py
+    python3 groups.py
 
-Each synthetic distance contains one isolated SNP pair. Compare the LD outputs to true_r2 and ordered_r2 in expected.csv. For chromosome 22, compare per-base sums pooled into 1 kb intervals with independent sums. The three panels use population-specific filters, the AMR/EAS intersection and the five-group intersection. Group labels and major alleles remain population specific. The evidence directory records paired counts, sums and differences. Deletion analyses use left-endpoint blocks. Results apply to these fixtures and software snapshots.
+These commands check the synthetic panels, bin totals and phase controls, then regenerate the pair partitions, symmetric decomposition and three comparisons in Supplementary File S1. The last command writes groups.csv. For each comparison, block -1 is the full result. The other 58 rows omit one left-endpoint region each at 1, 2 or 5 Mb. These are overlapping sensitivity checks.
+
+## Full replay
+Run bash benchmark.sh from a clean checkout on x86-64 Ubuntu 24.04 with libhts3t64, Python, GCC, gzip, curl, shasum, file and standard utilities. Allow 10 GB free. The script checks the upstream binary and data digests, generates filtered panels and executes both calculations. The workflow uploads the evidence directory. The public inputs and software are retrieved from hewm2008/PopLDdecay2 revision ceb3c30233d871799f1f77adb3a3141881b75286. The upstream binary and individual genotypes are excluded from this release.
+
+The separate and shared panels each include five groups. The bilateral, EUR and SAS panels compare AMR with EAS, EUR and SAS separately at jointly eligible sites. The pairs/EUR and pairs/SAS folders contain the two additional independent intersections. Distances are open on the left and closed on the right. Independent 1 kb sums are compared to pooled per-base program totals for 16 group-panel combinations, two formats and 300 bins. Allow 0.00005 per occupied distance plus 0.00005 for reference serialization in each sum. The independent C implementation is sized for these pinned inputs only.
+
+Phase controls use panel A and change one separator or the first call. The 50 kb pair containing the missing call is excluded in that case. The synthetic VCF files have arbitrary identifiers. The optional figure script requires Matplotlib.
+
+For a separately verified compatible Linux binary use bash benchmark.sh /absolute/path/to/binary SHA256 in a clean copy. To compare two distinct builds use python3 compare_versions.py /path/to/076/evidence /path/to/081/evidence. This utility requires two complete runs of the same five-panel design and has not been exercised with v0.76.

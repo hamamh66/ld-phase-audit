@@ -26,7 +26,7 @@ curl -fsSL --retry 3 "$base/RunTest/00.GetData/base_chr22_50k.vcf.gz" -o base.gz
 curl -fsSL --retry 3 "$base/RunTest/04.Fig3Run/sample.group" -o sample.group
 bash replay.sh "$PWD/base.gz" "$PWD/sample.group" > evidence/independent.txt
 python3 panels.py
-for panel in separate bilateral shared; do
+for panel in separate bilateral shared EUR SAS; do
  for mode in phased ordered; do
   ./original -InVCF "$panel.$mode.vcf" -SubPop "$panel.group" -OutStat "$panel.$mode" -MaxDist 300 -T 2 > "evidence/$panel.$mode.log" 2>&1
  done
@@ -34,5 +34,5 @@ done
 python3 compare.py | tee evidence/comparison.txt
 python3 phase_probe.py ./original
 python3 weights.py
-cp weights.csv evidence/
+cp weights.csv groups.csv evidence/
 python3 check_evidence.py | tee evidence/verification.txt
