@@ -1,7 +1,8 @@
+import sys
 """Check the stored Linux results against independent tables, no network needed."""
 import csv,gzip,math
 from pathlib import Path
-e=Path('evidence')
+e=Path('evidence',sys.argv[1])
 def read(p,sep=','):
  with open(p) as f:return list(csv.DictReader(f,delimiter=sep))
 errs=[]

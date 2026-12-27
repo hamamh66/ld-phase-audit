@@ -1,3 +1,4 @@
+import sys
 import gzip, csv, glob
 for panel in ('separate','bilateral','shared','EUR','SAS'):
  ref=list(csv.DictReader(open(('' if panel=='separate' else ('pairs/' if panel in ('EUR','SAS') else '')+panel+'/')+'distance_1kb.tsv'),delimiter='\t'))
@@ -12,7 +13,7 @@ for panel in ('separate','bilateral','shared','EUR','SAS'):
      b=table[(int(x[0])+999)//1000]
      b[0]+=int(x[-1]);b[1]+=float(x[3]);b[2]+=1
    errors=[];mismatches=0
-   with open('evidence/'+name+'.csv','w') as f:
+   with open('evidence/'+sys.argv[1]+'/'+name+'.csv','w') as f:
     w=csv.writer(f)
     w.writerow(['kb','pairs','ref_pairs','distances','sum','ref_sum','mean_error'])
     for x in ref:

@@ -1,7 +1,8 @@
+import sys
 """H. Hamam. Check phase selection in a fixed, public synthetic panel."""
 from pathlib import Path
 import csv, gzip, subprocess, sys, tempfile
-out=Path('evidence')
+out=Path('evidence',sys.argv[2])
 out.mkdir(exist_ok=True)
 ref=list(csv.DictReader(open('expected.csv')))[:3]
 assert all(r['panel']=='A' for r in ref)

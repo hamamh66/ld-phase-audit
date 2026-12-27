@@ -20,3 +20,9 @@ for name,fun,n in [('bins',read,9600),('synthetic',pairs,12),('probe',probe,14)]
  a,b=map(fun,[left,right])
  assert a.keys()==b.keys() and len(a)==n
  print(name,n,'count differences',sum(a[k][0]!=b[k][0] for k in a),'max absolute difference',max(abs(a[k][1]-b[k][1]) for k in a))
+
+def hashes(root):
+ return {line.split()[1]:line.split()[0] for line in (root/'stats.sha256').read_text().splitlines()}
+a,b=map(hashes,[left,right])
+assert len(a)==32 and a.keys()==b.keys()
+print("Identical decompressed per-distance files",sum(a[k]==b[k] for k in a),"of",len(a))
